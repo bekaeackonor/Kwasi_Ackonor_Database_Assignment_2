@@ -1,0 +1,221 @@
+CREATING TABLES 
+================
+
+MariaDB [companydb]> create table Employee (
+    ->  empNo int not null primary key,
+    ->  fName varchar(20),
+    ->  lName varchar(30),
+    ->  address varchar(50),
+    ->  DOB date,
+    ->  sex varchar(1),
+    ->  position varchar(30),
+    ->  deptNo int,
+    -> constraint chk_sex check (sex in ('M', 'F')),
+    -> constraint chk_position check (position in ('Manager','Team Leader','Analyst','Software Developer'))
+    -> );
+Query OK, 0 rows affected (0.009 sec)
+
+MariaDB [companydb]> create table department(
+    -> deptNo int not null primary key,
+    -> deptName varchar(50),
+    -> mgrEmpNo int);
+Query OK, 0 rows affected (0.010 sec)
+
+MariaDB [companydb]> constraint fk_dept_mgr foreign key (mgrEmpNo) references Employee(empNo)):
+    ->
+MariaDB [companydb]> alter table employee
+    -> add constraint fk_emp_dept foreign key (deptNo) references department(deptNo);
+Query OK, 0 rows affected (0.029 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+MariaDB [companydb]> select * from employee;
+Empty set (0.004 sec)
+
+MariaDB [companydb]> create table project(
+    -> projNo varchar(10) not null primary key,
+    -> projName varchar(40),
+    -> deptNo int,
+    -> constraint project_fk foreign key (deptNo) references department(deptNo)
+    -> );
+Query OK, 0 rows affected (0.011 sec)
+
+MariaDB [companydb]> create table WorksOn(
+    ->  empNo int not null,
+    ->  projNo varchar(10) not null,
+    ->  dateWorked date not null,
+    ->  hoursWorked int,
+    ->  constraint worksOn_pk primary key (empNo, projNo, dateWorked),
+    ->  constraint worksOn_fk_emp foreign key (empNo) references Employee(empNo),
+    ->  constraint worksOn_fk_proj foreign key (projNo) references Project(projNo),
+    ->  constraint hrs_worked check(hoursWorked between 0 and 40)
+    -> );
+Query OK, 0 rows affected, 1 warning (0.010 sec)
+
+
+
+INSERTING VALUES
+=================
+
+MariaDB [companydb]> INSERT INTO Department (deptNo, deptName, mgrEmpNo) VALUES
+    -> (1, 'Human Resources', NULL),
+    -> (2, 'Information Technology', NULL),
+    -> (3, 'Sales', NULL),
+    -> (4, 'Marketing', NULL),
+    -> (5, 'Finance', NULL),
+    -> (6, 'Engineering', NULL),
+    -> (7, 'Customer Support', NULL),
+    -> (8, 'Legal', NULL),
+    -> (9, 'Research and Development', NULL),
+    -> (10, 'Operations', NULL);
+Query OK, 10 rows affected (0.012 sec)
+Records: 10  Duplicates: 0  Warnings: 0
+
+MariaDB [companydb]> INSERT INTO Employee (empNo, fName, lName, address, DOB, sex, position, deptNo) VALUES
+    -> (1, 'Alice', 'Smith', '123 Apple St', '1980-01-15', 'F', 'Manager', 1),
+    -> (2, 'Bob', 'Jones', '456 Banana Ave', '1982-02-20', 'M', 'Manager', 2),
+    -> (3, 'Charlie', 'Brown', '789 Cherry Blvd', '1990-03-10', 'M', 'Team Leader', 2),
+    -> (4, 'Diana', 'Prince', '321 Date Ct', '1985-04-25', 'F', 'Manager', 4),
+    -> (5, 'Evan', 'Wright', '654 Elder Ln', '1992-05-05', 'M', 'Analyst', 5),
+    -> (6, 'Fiona', 'Gallagher', '987 Fig Way', '1988-06-30', 'F', 'Software Developer', 6),
+    -> (7, 'George', 'Martin', '147 Grape Pl', '1975-07-12', 'M', 'Manager', 7),
+    -> (8, 'Hannah', 'Abbott', '258 Hazel Rd', '1995-08-18', 'F', 'Analyst', 8),
+    -> (9, 'Ian', 'Malcolm', '369 Ice St', '1983-09-22', 'M', 'Software Developer', 9),
+    -> (10, 'Julia', 'Roberts', '741 Jam Blvd', '1979-10-05', 'F', 'Manager', 10);
+Query OK, 10 rows affected (0.006 sec)
+Records: 10  Duplicates: 0  Warnings: 0
+
+MariaDB [companydb]> UPDATE Department SET mgrEmpNo = 1 WHERE deptNo = 1;
+Query OK, 1 row affected (0.012 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [companydb]> UPDATE Department SET mgrEmpNo = 2 WHERE deptNo = 2;
+Query OK, 1 row affected (0.001 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [companydb]> UPDATE Department SET mgrEmpNo = 1 WHERE deptNo = 3;
+Query OK, 1 row affected (0.001 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [companydb]> UPDATE Department SET mgrEmpNo = 4 WHERE deptNo = 4;
+Query OK, 1 row affected (0.001 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [companydb]> UPDATE Department SET mgrEmpNo = 7 WHERE deptNo = 5;
+Query OK, 1 row affected (0.001 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [companydb]> UPDATE Department SET mgrEmpNo = 2 WHERE deptNo = 6;
+Query OK, 1 row affected (0.001 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [companydb]> UPDATE Department SET mgrEmpNo = 7 WHERE deptNo = 7;
+Query OK, 1 row affected (0.001 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [companydb]> UPDATE Department SET mgrEmpNo = 10 WHERE deptNo = 8;
+Query OK, 1 row affected (0.001 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [companydb]> UPDATE Department SET mgrEmpNo = 10 WHERE deptNo = 9;
+Query OK, 1 row affected (0.001 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [companydb]> UPDATE Department SET mgrEmpNo = 7 WHERE deptNo = 10;
+Query OK, 1 row affected (0.007 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [companydb]> INSERT INTO Project (projNo, projName, deptNo) VALUES
+    -> ('SCCS', 'Source Code Control System', 2),
+    -> ('PRJ02', 'Network Upgrade', 2),
+    -> ('PRJ03', 'Q3 Ad Campaign', 4),
+    -> ('PRJ04', 'Annual Audit', 5),
+    -> ('PRJ05', 'Mobile App Rewrite', 6),
+    -> ('PRJ06', 'Employee Wellness Portal', 1),
+    -> ('PRJ07', 'Customer Database Migration', 7),
+    -> ('PRJ08', 'Compliance Check', 8),
+    -> ('PRJ09', 'AI Integration Research', 9),
+    -> ('PRJ10', 'Supply Chain Optimization', 10);
+Query OK, 10 rows affected (0.010 sec)
+Records: 10  Duplicates: 0  Warnings: 0
+
+MariaDB [companydb]> INSERT INTO WorksOn (empNo, projNo, dateWorked, hoursWorked) VALUES
+    -> (1, 'SCCS', '2023-10-01', 10),
+    -> (1, 'PRJ06', '2023-10-02', 15),
+    -> (2, 'SCCS', '2023-10-01', 20),
+    -> (3, 'PRJ02', '2023-10-03', 40),
+    -> (4, 'PRJ03', '2023-10-04', 35),
+    -> (5, 'PRJ04', '2023-10-05', 25),
+    -> (6, 'PRJ05', '2023-10-06', 30),
+    -> (7, 'PRJ07', '2023-10-07', 10),
+    -> (8, 'PRJ08', '2023-10-08', 5),
+    -> (9, 'PRJ09', '2023-10-09', 40);
+Query OK, 10 rows affected (0.009 sec)
+Records: 10  Duplicates: 0  Warnings: 0
+
+
+7.25
+
+MariaDB [companydb]> create view female_managers as
+    -> select p.projNo, p.projName, p.deptNo
+    -> from Project p
+    -> join Department d on p.deptNo = d.deptNo
+    -> join Employee e on d.mgrEmpNo = e.empNo
+    -> where e.sex = 'F'
+    -> order by p.projNo;
+Query OK, 0 rows affected (0.017 sec)
+
+MariaDB [companydb]> select * from female_managers;
++--------+--------------------------+--------+
+| projNo | projName                 | deptNo |
++--------+--------------------------+--------+
+| PRJ03  | Q3 Ad Campaign           |      4 |
+| PRJ06  | Employee Wellness Portal |      1 |
+| PRJ08  | Compliance Check         |      8 |
+| PRJ09  | AI Integration Research  |      9 |
++--------+--------------------------+--------+
+4 rows in set (0.017 sec)
+
+
+7.26
+
+MariaDB [companydb]> create view empflprojhrs as
+    -> select e.empNo, e.fname, e.lname, p.projName, w.hoursworked
+    -> from employee e
+    -> join worksOn w on e.empNo = w.empNo
+    -> join project p on w.projNo = p.projNo;
+Query OK, 0 rows affected (0.005 sec)
+
+MariaDB [companydb]> select * from empflprojhrs;
++-------+---------+-----------+-----------------------------+-------------+
+| empNo | fname   | lname     | projName                    | hoursworked |
++-------+---------+-----------+-----------------------------+-------------+
+|     1 | Alice   | Smith     | Employee Wellness Portal    |          15 |
+|     1 | Alice   | Smith     | Source Code Control System  |          10 |
+|     2 | Bob     | Jones     | Source Code Control System  |          20 |
+|     3 | Charlie | Brown     | Network Upgrade             |          40 |
+|     4 | Diana   | Prince    | Q3 Ad Campaign              |          35 |
+|     5 | Evan    | Wright    | Annual Audit                |          25 |
+|     6 | Fiona   | Gallagher | Mobile App Rewrite          |          30 |
+|     7 | George  | Martin    | Customer Database Migration |          10 |
+|     8 | Hannah  | Abbott    | Compliance Check            |           5 |
+|     9 | Ian     | Malcolm   | AI Integration Research     |          40 |
++-------+---------+-----------+-----------------------------+-------------+
+10 rows in set (0.009 sec)
+
+
+
+7.27
+
+a. The query returned all entries in the EmpProject table.
+
+b. The query returned the project numbers with SCCS entries.
+
+c. Returned the number of project numbers that were created by the employee with E1.
+
+d. Returned the total number of hours done by each employee.
+
+
+
+7.28
+
+The materialized view can be updated without querying the Part table when a new part costing more than £1000 is added, when a part is removed, or when a part's cost changes but stays above £1000. The Part table only needs to be checked if the updated cost may have crossed the £1000 threshold.
